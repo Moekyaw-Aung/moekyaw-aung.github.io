@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moe Kyaw Aung — Developer Wiki</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #07080f;
+  --surface:   #0d0f1a;
+  --card:      #111422;
+  --border:    #1c2035;
+  --border2:   #252a42;
+  --accent:    #5e8bff;
+  --accent2:   #ff5f87;
+  --accent3:   #00e5b0;
+  --accent4:   #ffb830;
+  --text:      #dde2f5;
+  --muted:     #4a5278;
+  --muted2:    #6b738f;
+  --mono:      'JetBrains Mono', monospace;
+  --sans:      'Syne', sans-serif;
+  --sidebar-w: 270px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── ANIMATED BG ── */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 10%, rgba(94,139,255,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 10% 80%, rgba(0,229,176,.04) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,95,135,.03) 0%, transparent 70%);
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  position: relative; z-index:1;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  grid-column: 1 / -1;
+  background: rgba(7,8,15,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky; top:0; z-index:100;
+}
+.topbar-logo {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: .9rem;
+  letter-spacing: -.01em;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, var(--accent4) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip:text;
+  white-space: nowrap;
+}
+.topbar-sep { color: var(--border2); font-size:1rem; }
+.topbar-wiki { font-size:.72rem; color:var(--muted2); letter-spacing:.1em; }
+.topbar-right { margin-left:auto; display:flex; gap:.6rem; align-items:center; }
+.tb-badge {
+  font-size:.62rem; letter-spacing:.1em; padding:.25rem .7rem;
+  border:1px solid var(--border2); border-radius:20px;
+  color:var(--muted2);
+}
+.tb-badge.live { border-color:rgba(0,229,176,.3); color:var(--accent3); display:flex; align-items:center; gap:.4rem; }
+.tb-badge.live::before { content:''; width:6px; height:6px; background:var(--accent3); border-radius:50%; animation:blink 2s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* breadcrumb */
+.breadcrumb {
+  display:flex; align-items:center; gap:.5rem;
+  font-size:.65rem; color:var(--muted); letter-spacing:.08em;
+}
+.breadcrumb a { color:var(--accent); text-decoration:none; }
+.breadcrumb a:hover { text-decoration:underline; }
+.bc-sep { color:var(--border2); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 0;
+  position: sticky; top:43px;
+  height: calc(100vh - 43px);
+  overflow-y: auto;
+  scrollbar-width:thin; scrollbar-color:var(--border2) transparent;
+}
+
+.sidebar-profile {
+  padding: 1.2rem 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.avatar {
+  width: 72px; height: 72px;
+  margin: 0 auto .9rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items:center; justify-content:center;
+  font-family: var(--sans); font-size: 1.6rem; font-weight:800;
+  color:#fff; position:relative;
+}
+.avatar::after {
+  content:'';
+  position:absolute; inset:-3px;
+  border-radius:50%;
+  background: linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  z-index:-1; animation: spin 4s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.avatar-inner {
+  width:72px; height:72px; border-radius:50%;
+  background:var(--surface);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--sans); font-size:1.6rem; font-weight:800;
+}
+
+.profile-name { font-family:var(--sans); font-size:1rem; font-weight:700; margin-bottom:.25rem; }
+.profile-handle { font-size:.65rem; color:var(--accent); letter-spacing:.1em; margin-bottom:.6rem; }
+.profile-bio { font-size:.68rem; color:var(--muted2); line-height:1.7; }
+
+.sidebar-section { padding:.4rem 1.5rem; margin-bottom:.3rem; }
+.sidebar-section-title {
+  font-size:.58rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:.6rem; padding:.3rem 0;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-link {
+  display:flex; align-items:center; gap:.7rem;
+  padding:.5rem .7rem; border-radius:4px;
+  font-size:.72rem; color:var(--muted2); text-decoration:none;
+  transition:all .2s; cursor:pointer; margin-bottom:.1rem;
+}
+.sidebar-link:hover, .sidebar-link.active {
+  background: rgba(94,139,255,.08);
+  color: var(--accent);
+}
+.sidebar-link .icon { font-size:.85rem; width:18px; text-align:center; }
+.sidebar-link .badge {
+  margin-left:auto; font-size:.58rem;
+  background:rgba(94,139,255,.15); color:var(--accent);
+  padding:.15rem .45rem; border-radius:10px;
+}
+.sidebar-link .badge.green { background:rgba(0,229,176,.12); color:var(--accent3); }
+.sidebar-link .badge.pink  { background:rgba(255,95,135,.12); color:var(--accent2); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  padding: 2rem 2.5rem 4rem;
+  max-width: 900px;
+  overflow-x: hidden;
+}
+
+/* ── WIKI HEADER ── */
+.wiki-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.wiki-header .wh-meta {
+  display:flex; align-items:center; gap:.75rem; margin-bottom:.8rem;
+}
+.wh-tag {
+  font-size:.6rem; letter-spacing:.15em; text-transform:uppercase;
+  padding:.2rem .6rem; border-radius:2px;
+  border:1px solid rgba(94,139,255,.3); color:var(--accent);
+  background:rgba(94,139,255,.06);
+}
+.wh-date { font-size:.65rem; color:var(--muted); }
+.wiki-title {
+  font-family: var(--sans);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  margin-bottom: .8rem;
+  background: linear-gradient(135deg, var(--text) 0%, rgba(221,226,245,.6) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.wiki-subtitle {
+  font-size:.82rem; color:var(--muted2); line-height:1.8; max-width:620px;
+}
+
+/* ── TOC ── */
+.toc {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:4px;
+  padding:1.2rem 1.5rem;
+  margin-bottom:2.5rem;
+  display:inline-block; min-width:280px; max-width:100%;
+}
+.toc-title {
+  font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--muted2); margin-bottom:.9rem; display:flex; align-items:center; gap:.5rem;
+}
+.toc-title::before { content:'§'; color:var(--accent); }
+.toc-list { list-style:none; }
+.toc-list li { margin-bottom:.35rem; }
+.toc-list a {
+  font-size:.72rem; color:var(--muted2); text-decoration:none;
+  display:flex; align-items:center; gap:.5rem; transition:color .2s;
+}
+.toc-list a:hover { color:var(--accent); }
+.toc-list .toc-num { color:var(--muted); font-size:.62rem; min-width:18px; }
+.toc-list.sub { margin-top:.3rem; padding-left:1.2rem; }
+.toc-list.sub a { font-size:.68rem; }
+.toc-list.sub .toc-num { color:var(--border2); }
+
+/* ── CONTENT SECTIONS ── */
+.wiki-section { margin-bottom:3.5rem; scroll-margin-top:60px; }
+.ws-title {
+  font-family: var(--sans);
+  font-size: 1.3rem; font-weight:700; letter-spacing:-.02em;
+  margin-bottom:1.2rem;
+  display:flex; align-items:center; gap:.8rem;
+  padding-bottom:.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.ws-num {
+  font-family:var(--mono); font-size:.68rem; color:var(--accent);
+  background:rgba(94,139,255,.1); border:1px solid rgba(94,139,255,.2);
+  padding:.15rem .5rem; border-radius:2px; letter-spacing:.1em;
+}
+.ws-sub {
+  font-family: var(--sans);
+  font-size:1rem; font-weight:700;
+  margin: 1.5rem 0 .8rem;
+  color:var(--text);
+  display:flex; align-items:center; gap:.6rem;
+}
+.ws-sub::before { content:'▸'; color:var(--accent3); font-size:.7rem; }
+
+p.wiki-p {
+  font-size:.78rem; color:rgba(221,226,245,.7);
+  line-height:2; margin-bottom:1rem;
+}
+
+/* ── INFO CARD ── */
+.info-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:1.5rem;
+}
+.info-card-header {
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+  padding:.7rem 1.2rem;
+  font-size:.65rem; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--muted2); display:flex; align-items:center; gap:.5rem;
+}
+.info-card-body { padding:1.2rem; }
+.info-row {
+  display:grid; grid-template-columns:140px 1fr;
+  gap:.5rem; padding:.55rem 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:.74rem;
+}
+.info-row:last-child { border-bottom:none; }
+.info-key { color:var(--muted2); }
+.info-val { color:var(--text); }
+.info-val a { color:var(--accent); text-decoration:none; }
+.info-val a:hover { text-decoration:underline; }
+
+/* ── TECH TABLE ── */
+.tech-table { width:100%; border-collapse:collapse; font-size:.74rem; margin-bottom:1.5rem; }
+.tech-table th {
+  text-align:left; padding:.6rem 1rem;
+  font-size:.6rem; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--muted); border-bottom:1px solid var(--border2);
+  background:rgba(255,255,255,.02);
+}
+.tech-table td { padding:.65rem 1rem; border-bottom:1px solid rgba(255,255,255,.03); }
+.tech-table tr:hover td { background:rgba(255,255,255,.02); }
+.tech-table .tech-name { color:var(--text); font-weight:600; }
+.tech-table .tech-cat { color:var(--accent); font-size:.65rem; }
+.tech-table .tech-lvl { display:flex; gap:.25rem; }
+.tech-dot { width:8px; height:8px; border-radius:50%; }
+.tech-dot.on  { background:var(--accent); box-shadow:0 0 4px var(--accent); }
+.tech-dot.off { background:var(--border2); }
+.tech-table .tech-use { color:var(--muted2); font-size:.7rem; }
+
+/* ── PROJECT CARDS ── */
+.proj-list { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+.proj-wiki-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px; padding:1.2rem;
+  transition:all .25s; position:relative; overflow:hidden;
+}
+.proj-wiki-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--proj-color, var(--accent));
+  opacity:.6;
+}
+.proj-wiki-card:hover {
+  border-color:rgba(255,255,255,.12);
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+}
+.pwc-tag {
+  font-size:.58rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--proj-color, var(--accent)); margin-bottom:.6rem;
+  display:inline-block;
+}
+.pwc-name { font-family:var(--sans); font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
+.pwc-desc { font-size:.7rem; color:var(--muted2); line-height:1.7; margin-bottom:.75rem; }
+.pwc-techs { display:flex; flex-wrap:wrap; gap:.3rem; }
+.pwc-t {
+  font-size:.6rem; padding:.15rem .45rem;
+  background:rgba(255,255,255,.05); border:1px solid var(--border2);
+  border-radius:2px; color:var(--muted2);
+}
+.pwc-full { grid-column:1/-1; }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left:3px solid var(--col-color,var(--accent));
+  background:rgba(94,139,255,.05);
+  border-radius:0 4px 4px 0;
+  padding:1rem 1.2rem;
+  margin-bottom:1.2rem;
+  font-size:.76rem; line-height:1.9; color:rgba(221,226,245,.8);
+}
+.callout.green { --col-color:var(--accent3); background:rgba(0,229,176,.04); }
+.callout.pink  { --col-color:var(--accent2); background:rgba(255,95,135,.04); }
+.callout.gold  { --col-color:var(--accent4); background:rgba(255,184,48,.04); }
+.callout-title { font-family:var(--sans); font-size:.78rem; font-weight:700; color:var(--col-color,var(--accent)); margin-bottom:.4rem; display:flex; align-items:center; gap:.5rem; }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background:#0a0c16;
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:1.2rem;
+}
+.cb-header {
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+  padding:.5rem 1rem;
+  display:flex; align-items:center; gap:.75rem;
+  font-size:.62rem; color:var(--muted2); letter-spacing:.1em;
+}
+.cb-dots { display:flex; gap:.35rem; }
+.cb-dot { width:10px; height:10px; border-radius:50%; }
+.cb-dot:nth-child(1){background:#ff5f57;} .cb-dot:nth-child(2){background:#febc2e;} .cb-dot:nth-child(3){background:#28c840;}
+.cb-lang { margin-left:auto; color:var(--accent); }
+pre { padding:1.2rem; overflow-x:auto; font-size:.73rem; line-height:1.9; }
+.kw  { color:#ff7eb3; }
+.fn  { color:#7dd3fc; }
+.str { color:#86efac; }
+.cm  { color:#4a5278; font-style:italic; }
+.an  { color:#fbbf24; }
+.tp  { color:#a78bfa; }
+.nm  { color:#fb923c; }
+
+/* ── TIMELINE ── */
+.timeline { position:relative; padding-left:2rem; }
+.timeline::before { content:''; position:absolute; left:.4rem; top:0; bottom:0; width:1px; background:var(--border2); }
+.tl-item { position:relative; margin-bottom:1.8rem; }
+.tl-dot {
+  position:absolute; left:-1.62rem; top:.3rem;
+  width:10px; height:10px; border-radius:50%;
+  background:var(--tl-color, var(--accent));
+  box-shadow:0 0 8px var(--tl-color, var(--accent));
+  border:2px solid var(--bg);
+}
+.tl-year { font-size:.62rem; color:var(--muted); letter-spacing:.1em; margin-bottom:.3rem; }
+.tl-title { font-family:var(--sans); font-size:.9rem; font-weight:700; margin-bottom:.3rem; color:var(--text); }
+.tl-desc { font-size:.72rem; color:var(--muted2); line-height:1.8; }
+
+/* ── STAT PILLS ── */
+.stat-row { display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:1.5rem; }
+.stat-pill {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; padding:.8rem 1.2rem;
+  display:flex; flex-direction:column; gap:.25rem;
+  min-width:110px;
+}
+.sp-val {
+  font-family:var(--sans); font-size:1.4rem; font-weight:800;
+  background:linear-gradient(135deg,var(--sp-c1,var(--accent)),var(--sp-c2,var(--accent3)));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.sp-lbl { font-size:.62rem; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
+
+/* ── CONTACT SECTION ── */
+.contact-links { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.cl-card {
+  display:flex; align-items:center; gap:1rem;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; padding:1rem 1.2rem;
+  text-decoration:none; color:var(--text);
+  transition:all .25s;
+}
+.cl-card:hover { border-color:var(--accent); transform:translateX(3px); }
+.cl-ico { font-size:1.2rem; }
+.cl-info { flex:1; }
+.cl-lbl { font-size:.62rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-bottom:.15rem; }
+.cl-val { font-size:.8rem; font-weight:600; }
+.cl-arr { color:var(--muted); font-size:.9rem; transition:transform .2s,color .2s; }
+.cl-card:hover .cl-arr { transform:translateX(4px); color:var(--accent); }
+
+/* ── FOOTER ── */
+.wiki-footer {
+  border-top:1px solid var(--border);
+  padding:1.5rem 0 0;
+  margin-top:3rem;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:.65rem; color:var(--muted);
+}
+.wiki-footer a { color:var(--accent); text-decoration:none; }
+.edit-btn {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.45rem 1rem; border:1px solid var(--border2); border-radius:4px;
+  font-size:.65rem; color:var(--muted2); text-decoration:none;
+  transition:all .2s;
+}
+.edit-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ── CHIP GRID ── */
+.chip-grid { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1rem; }
+.chip {
+  font-size:.68rem; padding:.3rem .8rem;
+  border:1px solid var(--border2); border-radius:20px;
+  color:var(--muted2); background:rgba(255,255,255,.03);
+  transition:all .2s;
+}
+.chip:hover { border-color:var(--accent); color:var(--accent); background:rgba(94,139,255,.06); }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(16px); transition:opacity .55s ease,transform .55s ease; }
+.reveal.on { opacity:1; transform:none; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:780px){
+  .layout { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .main { padding:1.5rem 1.2rem 3rem; }
+  .proj-list, .contact-links { grid-template-columns:1fr; }
+  .info-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ══ TOP BAR ══ -->
+  <header class="topbar">
+    <span class="topbar-logo">Moe Kyaw Aung</span>
+    <span class="topbar-sep">/</span>
+    <span class="topbar-wiki">Developer Wiki</span>
+    <span class="topbar-sep">·</span>
+    <div class="breadcrumb">
+      <a href="https://github.com/Moekyawaung-dev-mm">github.com</a>
+      <span class="bc-sep">›</span>
+      <a href="#">Moekyawaung-dev-mm</a>
+      <span class="bc-sep">›</span>
+      <span>wiki</span>
+    </div>
+    <div class="topbar-right">
+      <span class="tb-badge live">Open to Work</span>
+      <span class="tb-badge">Android Dev</span>
+    </div>
+  </header>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="avatar">
+        <div class="avatar-inner">M</div>
+      </div>
+      <div class="profile-name">Moe Kyaw Aung</div>
+      <div class="profile-handle">@Moekyawaung-dev-mm</div>
+      <div class="profile-bio">Android Developer · Motion Designer · Myanmar 🇲🇲</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Wiki Pages</div>
+      <a class="sidebar-link active" href="#overview">
+        <span class="icon">🏠</span> Overview
+      </a>
+      <a class="sidebar-link" href="#about">
+        <span class="icon">👤</span> About Me
+      </a>
+      <a class="sidebar-link" href="#skills">
+        <span class="icon">⚡</span> Tech Stack
+        <span class="badge">18</span>
+      </a>
+      <a class="sidebar-link" href="#projects">
+        <span class="icon">📦</span> Projects
+        <span class="badge green">10+</span>
+      </a>
+      <a class="sidebar-link" href="#android">
+        <span class="icon">📱</span> Android Apps
+        <span class="badge">4</span>
+      </a>
+      <a class="sidebar-link" href="#creative">
+        <span class="icon">🎨</span> Creative Work
+      </a>
+      <a class="sidebar-link" href="#timeline">
+        <span class="icon">📅</span> Timeline
+      </a>
+      <a class="sidebar-link" href="#contact">
+        <span class="icon">✉️</span> Contact
+        <span class="badge pink">Hire</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Quick Stats</div>
+      <a class="sidebar-link" href="#projects">
+        <span class="icon">📊</span> 10+ Projects Built
+      </a>
+      <a class="sidebar-link" href="#android">
+        <span class="icon">📱</span> 4 Android Apps
+      </a>
+      <a class="sidebar-link" href="#">
+        <span class="icon">⭐</span> 3+ Years Exp.
+      </a>
+      <a class="sidebar-link" href="https://github.com/Moekyawaung-dev-mm" target="_blank">
+        <span class="icon">⬡</span> GitHub Profile ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <div class="wiki-header reveal" id="overview">
+      <div class="wh-meta">
+        <span class="wh-tag">📖 WIKI</span>
+        <span class="wh-date">Last updated: 2026 · Myanmar 🇲🇲</span>
+      </div>
+      <h1 class="wiki-title">Moe Kyaw Aung<br>Developer Wiki</h1>
+      <p class="wiki-subtitle">Android developer တစ်ဦးဖြစ်ပြီး Kotlin, Jetpack Compose, MVVM architecture တို့ကို ကျွမ်းကျင်သည်။ Mobile development မှ Motion Design အထိ diverse projects များကို ဖန်တီးနေသော creator တစ်ဦးဖြစ်သည်။</p>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc reveal">
+      <div class="toc-title">မာတိကာ (Table of Contents)</div>
+      <ol class="toc-list">
+        <li><a href="#about"><span class="toc-num">1.</span> ကိုယ်ရေးအကျဉ်း</a></li>
+        <li><a href="#skills"><span class="toc-num">2.</span> Tech Stack &amp; Skills</a></li>
+        <li>
+          <a href="#projects"><span class="toc-num">3.</span> Projects</a>
+          <ol class="toc-list sub">
+            <li><a href="#android"><span class="toc-num">3.1</span> Android Applications</a></li>
+            <li><a href="#creative"><span class="toc-num">3.2</span> Creative &amp; Motion Work</a></li>
+          </ol>
+        </li>
+        <li><a href="#architecture"><span class="toc-num">4.</span> Architecture & Patterns</a></li>
+        <li><a href="#timeline"><span class="toc-num">5.</span> Timeline</a></li>
+        <li><a href="#contact"><span class="toc-num">6.</span> ဆက်သွယ်ရန်</a></li>
+      </ol>
+    </div>
+
+    <!-- ① ABOUT -->
+    <section class="wiki-section reveal" id="about">
+      <h2 class="ws-title"><span class="ws-num">01</span> ကိုယ်ရေးအကျဉ်း (About)</h2>
+
+      <div class="info-card">
+        <div class="info-card-header">👤 Profile</div>
+        <div class="info-card-body">
+          <div class="info-row"><span class="info-key">နာမည်</span><span class="info-val">Moe Kyaw Aung (မိုးကျော်အောင်)</span></div>
+          <div class="info-row"><span class="info-key">ရာထူး</span><span class="info-val">Android Developer</span></div>
+          <div class="info-row"><span class="info-key">နိုင်ငံ</span><span class="info-val">Myanmar 🇲🇲</span></div>
+          <div class="info-row"><span class="info-key">GitHub</span><span class="info-val"><a href="https://github.com/Moekyawaung-dev-mm" target="_blank">github.com/Moekyawaung-dev-mm ↗</a></span></div>
+          <div class="info-row"><span class="info-key">အထူးပြု</span><span class="info-val">Android · Motion Design · AI Integration</span></div>
+          <div class="info-row"><span class="info-key">အခြေအနေ</span><span class="info-val" style="color:var(--accent3)">✓ Open to Opportunities</span></div>
+        </div>
+      </div>
+
+      <p class="wiki-p">Kotlin နှင့် Jetpack Compose ကို အသုံးပြု၍ <strong style="color:var(--text)">pixel-perfect Android applications</strong> များ ဖန်တီးနေသော developer တစ်ဦးဖြစ်သည်။ MVVM architecture, Room Database, Firebase, နှင့် Gemini API တို့ကို ကျွမ်းကျင်စွာ အသုံးပြုနိုင်သည်။</p>
+
+      <p class="wiki-p">Mobile development ပြင်ဆင်၍ After Effects Motion Design, Video Production, နှင့် Creative Branding တို့တွင်လည်း ကျွမ်းကျင်မှုရှိပြီး Myanmar ယဉ်ကျေးမှုနှင့် ပတ်သက်သော content များကိုလည်း ဖန်တီးနေသည်။</p>
+
+      <div class="callout green">
+        <div class="callout-title">🚀 ရည်ရွယ်ချက်</div>
+        Clean code, beautiful UI, and meaningful user experiences တို့ကို ဖန်တီးရင်း Myanmar tech community ကို ကိုယ်စားပြုဖို့ ကြိုးစားနေသည်။
+      </div>
+    </section>
+
+    <!-- ② SKILLS -->
+    <section class="wiki-section reveal" id="skills">
+      <h2 class="ws-title"><span class="ws-num">02</span> Tech Stack &amp; Skills</h2>
+
+      <div class="stat-row">
+        <div class="stat-pill"><span class="sp-val" style="--sp-c1:#5e8bff;--sp-c2:#00e5b0;">10+</span><span class="sp-lbl">Projects</span></div>
+        <div class="stat-pill"><span class="sp-val" style="--sp-c1:#ff5f87;--sp-c2:#ff7eb3;">4</span><span class="sp-lbl">Android Apps</span></div>
+        <div class="stat-pill"><span class="sp-val" style="--sp-c1:#ffb830;--sp-c2:#ff5f87;">3+</span><span class="sp-lbl">Years Exp.</span></div>
+        <div class="stat-pill"><span class="sp-val" style="--sp-c1:#00e5b0;--sp-c2:#5e8bff;">18</span><span class="sp-lbl">Technologies</span></div>
+      </div>
+
+      <h3 class="ws-sub">Android Development</h3>
+      <table class="tech-table">
+        <thead>
+          <tr><th>Technology</th><th>Category</th><th>Level</th><th>Usage</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tech-name">Kotlin</span></td>
+            <td><span class="tech-cat">Language</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div></div></td>
+            <td><span class="tech-use">Primary language for all Android projects</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Jetpack Compose</span></td>
+            <td><span class="tech-cat">UI Framework</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div></div></td>
+            <td><span class="tech-use">Modern declarative UI — all new projects</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">MVVM Architecture</span></td>
+            <td><span class="tech-cat">Pattern</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">ViewModel + StateFlow + Repository</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Room Database</span></td>
+            <td><span class="tech-cat">Persistence</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">Local data persistence, offline support</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Retrofit</span></td>
+            <td><span class="tech-cat">Networking</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">REST API calls, JSON parsing</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Firebase</span></td>
+            <td><span class="tech-cat">Backend</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">Auth, Firestore, Storage, FCM</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Hilt / DI</span></td>
+            <td><span class="tech-cat">Dependency Injection</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">Clean injection across all layers</span></td>
+          </tr>
+          <tr>
+            <td><span class="tech-name">Gemini API</span></td>
+            <td><span class="tech-cat">AI / ML</span></td>
+            <td><div class="tech-lvl"><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot on"></div><div class="tech-dot off"></div><div class="tech-dot off"></div></div></td>
+            <td><span class="tech-use">On-device AI, text/voice processing</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="ws-sub">Creative & Design Tools</h3>
+      <div class="chip-grid">
+        <span class="chip">After Effects</span>
+        <span class="chip">Motion Design</span>
+        <span class="chip">Video Production</span>
+        <span class="chip">Figma</span>
+        <span class="chip">Photo Editing</span>
+        <span class="chip">Color Grading</span>
+        <span class="chip">Storyboarding</span>
+        <span class="chip">Brand Identity</span>
+      </div>
+    </section>
+
+    <!-- ③ PROJECTS -->
+    <section class="wiki-section reveal" id="projects">
+      <h2 class="ws-title"><span class="ws-num">03</span> Projects</h2>
+
+      <p class="wiki-p">Mobile apps မှ Motion Graphics အထိ၊ AI integration မှ Cultural content အထိ — diverse domains တွင် ဖန်တီးထားသော projects ၁၀ ကျော်ကို အောက်တွင် ကြည့်ရှုနိုင်သည်။</p>
+
+      <!-- Android Apps -->
+      <h3 class="ws-sub" id="android">📱 Android Applications</h3>
+
+      <div class="proj-list">
+        <div class="proj-wiki-card pwc-full" style="--proj-color:#5e8bff;">
+          <span class="pwc-tag">✦ FEATURED · AI</span>
+          <div class="pwc-name">QuickNotes AI</div>
+          <p class="pwc-desc">Voice-first note-taking app ဖြစ်ပြီး Gemini API ကို integrate လုပ်ထားသည်။ အသံဖြင့် note ရေးနိုင်ပြီး AI က transcribe, summarize, tag လုပ်ပေးသည်။ MVVM + Room DB ဖြင့် clean architecture ကိုလိုက်နာသည်။</p>
+          <div class="pwc-techs">
+            <span class="pwc-t">Kotlin</span><span class="pwc-t">Compose</span><span class="pwc-t">Gemini API</span><span class="pwc-t">Room DB</span><span class="pwc-t">Speech-to-Text</span><span class="pwc-t">Hilt</span>
+          </div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#00e5b0;">
+          <span class="pwc-tag">ANDROID · FINANCE</span>
+          <div class="pwc-name">Budget Tracker</div>
+          <p class="pwc-desc">Personal finance app — expense categories, pie/bar charts, recurring budget goals tracking.</p>
+          <div class="pwc-techs"><span class="pwc-t">Kotlin</span><span class="pwc-t">Compose</span><span class="pwc-t">Room</span><span class="pwc-t">Charts</span></div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#ff5f87;">
+          <span class="pwc-tag">ANDROID · SOCIAL</span>
+          <div class="pwc-name">FoodSnap</div>
+          <p class="pwc-desc">Social food sharing platform — snap, rate, and discover dishes with real-time Firebase backend.</p>
+          <div class="pwc-techs"><span class="pwc-t">Kotlin</span><span class="pwc-t">Firebase</span><span class="pwc-t">CameraX</span><span class="pwc-t">Retrofit</span></div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#ffb830;">
+          <span class="pwc-tag">ANDROID · FITNESS</span>
+          <div class="pwc-name">FitPulse</div>
+          <p class="pwc-desc">Workout tracker — custom routines, progress graphs, adaptive rest-timer with coaching features.</p>
+          <div class="pwc-techs"><span class="pwc-t">Kotlin</span><span class="pwc-t">Compose</span><span class="pwc-t">MVVM</span><span class="pwc-t">Room</span></div>
+        </div>
+      </div>
+
+      <!-- Creative Work -->
+      <h3 class="ws-sub" id="creative">🎨 Creative &amp; Motion Work</h3>
+
+      <div class="proj-list">
+        <div class="proj-wiki-card" style="--proj-color:#ff7eb3;">
+          <span class="pwc-tag">MOTION DESIGN</span>
+          <div class="pwc-name">Logo Animator Studio</div>
+          <p class="pwc-desc">After Effects toolkit — 30+ brand animation presets, drag-and-drop workflow for rapid identity animation work.</p>
+          <div class="pwc-techs"><span class="pwc-t">After Effects</span><span class="pwc-t">Expressions</span><span class="pwc-t">Motion Design</span></div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#a78bfa;">
+          <span class="pwc-tag">AI · GENERATIVE</span>
+          <div class="pwc-name">Generated</div>
+          <p class="pwc-desc">Generative AI art project — prompt engineering, style transfer, and post-processing automation pipelines.</p>
+          <div class="pwc-techs"><span class="pwc-t">Generative AI</span><span class="pwc-t">Prompt Eng.</span><span class="pwc-t">Post-processing</span></div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#00e5b0;">
+          <span class="pwc-tag">MYANMAR · VIDEO</span>
+          <div class="pwc-name">Myanmar Festival Promo</div>
+          <p class="pwc-desc">Myanmar ယဉ်ကျေးမှု festival အတွက် video production — storyboard, motion graphics, color grading ပါဝင်သည်။</p>
+          <div class="pwc-techs"><span class="pwc-t">Video Production</span><span class="pwc-t">Motion GFX</span><span class="pwc-t">Color Grading</span></div>
+        </div>
+
+        <div class="proj-wiki-card" style="--proj-color:#fb923c;">
+          <span class="pwc-tag">CREATIVE · BRANDING</span>
+          <div class="pwc-name">Banana In Costume</div>
+          <p class="pwc-desc">Absurdist creative experiment in character design, photo manipulation, and playful brand storytelling.</p>
+          <div class="pwc-techs"><span class="pwc-t">Photo Editing</span><span class="pwc-t">Creative Direction</span><span class="pwc-t">Branding</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ ARCHITECTURE -->
+    <section class="wiki-section reveal" id="architecture">
+      <h2 class="ws-title"><span class="ws-num">04</span> Architecture &amp; Patterns</h2>
+
+      <p class="wiki-p">Android projects အားလုံးတွင် <strong style="color:var(--text)">Clean Architecture + MVVM</strong> pattern ကို ကျင့်သုံးသည်။ UI Layer, Domain Layer, Data Layer ဟူ၍ ရှင်းလင်းစွာ ခွဲခြားထားသည်။</p>
+
+      <div class="code-block">
+        <div class="cb-header">
+          <div class="cb-dots"><div class="cb-dot"></div><div class="cb-dot"></div><div class="cb-dot"></div></div>
+          QuickNotesAI — Architecture Example
+          <span class="cb-lang">Kotlin</span>
+        </div>
+        <pre><span class="cm">// ── UI Layer ──────────────────────────────────</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="fn">NotesScreen</span>(viewModel: <span class="tp">NoteViewModel</span> = hiltViewModel()) {
+    <span class="kw">val</span> uiState <span class="kw">by</span> viewModel.uiState.collectAsState()
+    <span class="fn">NoteList</span>(notes = uiState.notes, onAdd = viewModel::<span class="fn">addNote</span>)
+}
+
+<span class="cm">// ── ViewModel ─────────────────────────────────</span>
+<span class="an">@HiltViewModel</span>
+<span class="kw">class</span> <span class="tp">NoteViewModel</span> <span class="an">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private val</span> repo: <span class="tp">NoteRepository</span>,
+    <span class="kw">private val</span> gemini: <span class="tp">GeminiService</span>
+) : <span class="tp">ViewModel</span>() {
+    <span class="kw">val</span> uiState = repo.<span class="fn">getAllNotes</span>()
+        .<span class="fn">map</span> { <span class="tp">NoteUiState</span>(notes = it) }
+        .<span class="fn">stateIn</span>(viewModelScope, <span class="tp">SharingStarted</span>.Eagerly, <span class="tp">NoteUiState</span>())
+
+    <span class="kw">fun</span> <span class="fn">addNote</span>(audioBytes: <span class="tp">ByteArray</span>) = viewModelScope.<span class="fn">launch</span> {
+        <span class="kw">val</span> transcript = gemini.<span class="fn">transcribe</span>(audioBytes)
+        <span class="kw">val</span> summary    = gemini.<span class="fn">summarize</span>(transcript)
+        repo.<span class="fn">insert</span>(<span class="tp">Note</span>(content = transcript, summary = summary))
+    }
+}
+
+<span class="cm">// ── Data Layer ────────────────────────────────</span>
+<span class="an">@Entity</span>
+<span class="kw">data class</span> <span class="tp">Note</span>(
+    <span class="an">@PrimaryKey</span> <span class="kw">val</span> id: <span class="tp">String</span> = UUID.<span class="fn">randomUUID</span>().<span class="fn">toString</span>(),
+    <span class="kw">val</span> content: <span class="tp">String</span>,
+    <span class="kw">val</span> summary: <span class="tp">String</span>,
+    <span class="kw">val</span> created: <span class="tp">Long</span> = System.<span class="fn">currentTimeMillis</span>()
+)</pre>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">💡 Architecture Principles</div>
+        Single source of truth · Unidirectional data flow · Separation of concerns · Dependency Inversion — principles တိုင်းကို တသမတ်တည်း ကျင့်သုံးသည်။
+      </div>
+    </section>
+
+    <!-- ⑤ TIMELINE -->
+    <section class="wiki-section reveal" id="timeline">
+      <h2 class="ws-title"><span class="ws-num">05</span> Timeline</h2>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="--tl-color:var(--accent4);"></div>
+          <div class="tl-year">2026</div>
+          <div class="tl-title">Portfolio Development &amp; Career Growth</div>
+          <div class="tl-desc">Comprehensive developer portfolio ဖန်တီးခြင်း — GitHub profile, animated pages, 4D visualizations တို့ပါဝင်သည်။ QuickNotes AI project ကို Gemini API ဖြင့် complete လုပ်ခဲ့သည်။</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="--tl-color:var(--accent3);"></div>
+          <div class="tl-year">2025</div>
+          <div class="tl-title">4 Android Apps Built</div>
+          <div class="tl-desc">Budget Tracker, FoodSnap, FitPulse, QuickNotes AI — apps ၄ ခုကို Jetpack Compose နှင့် modern Android architecture ဖြင့် ဖန်တီးခဲ့သည်။</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="--tl-color:var(--accent2);"></div>
+          <div class="tl-year">2024</div>
+          <div class="tl-title">Motion Design &amp; AI Exploration</div>
+          <div class="tl-desc">Logo Animator Studio နှင့် Generated projects ဖြင့် motion design နှင့် generative AI တို့ကို deep dive လုပ်ခဲ့သည်။ Myanmar Festival Promo video production ကို complete လုပ်ခဲ့သည်။</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="--tl-color:var(--accent);"></div>
+          <div class="tl-year">2023</div>
+          <div class="tl-title">Android Development Journey Begins</div>
+          <div class="tl-desc">Kotlin နှင့် Jetpack Compose ကို seriously လေ့လာစတင်ခဲ့သည်။ MVVM, Room DB, Retrofit, Firebase တို့ကို master လုပ်ခဲ့သည်။</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ CONTACT -->
+    <section class="wiki-section reveal" id="contact">
+      <h2 class="ws-title"><span class="ws-num">06</span> ဆက်သွယ်ရန် (Contact)</h2>
+
+      <div class="callout green">
+        <div class="callout-title">✅ Open to Opportunities</div>
+        Android development roles, freelance projects, creative collaborations တို့အတွက် open ဖြစ်သည်။ ကောင်းမွန်သောအလုပ်ကို အတူတကွ ဖန်တီးကြပါစို့။
+      </div>
+
+      <div class="contact-links">
+        <a href="https://github.com/Moekyawaung-dev-mm" target="_blank" class="cl-card">
+          <span class="cl-ico">⬡</span>
+          <div class="cl-info">
+            <div class="cl-lbl">GitHub</div>
+            <div class="cl-val">Moekyawaung-dev-mm</div>
+          </div>
+          <span class="cl-arr">→</span>
+        </a>
+        <a href="mailto:moe@example.com" class="cl-card">
+          <span class="cl-ico">✉</span>
+          <div class="cl-info">
+            <div class="cl-lbl">Email</div>
+            <div class="cl-val">Send a message</div>
+          </div>
+          <span class="cl-arr">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="wiki-footer reveal">
+      <span>© 2026 <a href="https://github.com/Moekyawaung-dev-mm">Moe Kyaw Aung</a> · Myanmar 🇲🇲</span>
+      <a href="#" class="edit-btn">✏ Edit this page</a>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// Reveal on scroll
+const ro = new IntersectionObserver(
+  entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('on')),
+  { threshold: 0.08 }
+);
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+// Sidebar active link on scroll
+const sections = document.querySelectorAll('section[id], div[id]');
+const links    = document.querySelectorAll('.sidebar-link');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) cur = s.id;
+  });
+  links.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + cur);
+  });
+});
+
+// Stagger reveal delays
+document.querySelectorAll('.proj-wiki-card').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.07) + 's';
+});
+</script>
+
+</body>
+</html>
